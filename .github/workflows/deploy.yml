@@ -1,9 +1,10 @@
-# .github/workflows/deploy.yml
+# deploy.yml
 #
 # Builds the Vite + React app and deploys the static output to GitHub Pages.
-# The app reads the committed data/*.json files at runtime, so a deploy only
-# needs to happen when the app code changes (data updates are committed by
-# refresh-data.yml and picked up on the next page load).
+#
+# The app reads committed derived JSON from public/data/ (a Vite build input),
+# so a data refresh SHOULD rebuild + redeploy with fresh data (D10). Only the
+# bulky raw history under data/raw/** is ignored to avoid deploy churn.
 #
 # Prerequisite: Settings -> Pages -> Source = "GitHub Actions".
 
@@ -12,9 +13,10 @@ name: Deploy
 on:
   push:
     branches: ["main"]
-    # Optional: skip redeploys for pure data commits (still safe to remove).
+    # Raw history is not a build input; changing only it should not redeploy.
+    # A derived-data commit (public/data/**) DOES redeploy with fresh data.
     paths-ignore:
-      - "data/**"
+      - "data/raw/**"
   workflow_dispatch: {}
 
 # Permissions required to publish to GitHub Pages.
@@ -23,7 +25,7 @@ permissions:
   pages: write
   id-token: write
 
-# Allow only one concurrent deployment; don't cancel in-progress runs.
+# Allow one concurrent deployment; don't cancel an in-progress run.
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -33,24 +35,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: "20"
+          node-version-file: ".nvmrc"
           cache: "npm"
 
       - name: Install dependencies
         run: npm ci
 
-      # Ensure vite.config.ts sets `base` correctly for project Pages, e.g.
-      # base: "/<repo-name>/"  (not needed for a user/org root Pages site).
+      - name: Configure Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      # vite.config.ts sets base: "/opensource-metrics/" to match the project
+      # Pages path; public/data/*.json is copied into dist/ under that base.
       - name: Build
         run: npm run build
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: dist
 
@@ -63,4 +68,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5.0.0
