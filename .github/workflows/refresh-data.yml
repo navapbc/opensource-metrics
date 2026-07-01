@@ -1,21 +1,47 @@
-# .github/workflows/refresh-data.yml
+# refresh-data.yml
 #
 # Fetches contribution data from the configured public GitHub repo, computes
-# metrics, and commits the results (current queue, contributors, timeseries,
-# and a dated snapshot) back into this repo. The commit history is the
-# persistence layer / audit trail for reporting.
+# metrics, and commits the results back into this repo. Git history + the
+# checksummed manifest.json are the persistence layer and audit trail.
 #
-# Runs nightly on a schedule and can be triggered manually before a report.
+# Modes (one job, script chosen by trigger):
+#   - fetch      (daily cron / manual): incremental GraphQL fetch + compute.
+#   - reconcile  (weekly cron): full rebuild from scratch to drop upstream
+#                deletions (D2a). Counts are "as of last reconciliation".
+#   - reclassify (push to overrides.json): recompute derived metrics from the
+#                committed raw cache without fetching, so admin overrides apply
+#                within minutes rather than at the next nightly run (D1).
+#
+# SECURITY (D3): this workflow must NEVER gain a pull_request or
+# pull_request_target trigger — that would expose METRICS_FETCH_TOKEN to
+# fork PRs. Only schedule / workflow_dispatch / push are permitted.
+#
+# Ops notes: scheduled cron is best-effort (may lag under load), and GitHub
+# auto-disables scheduled workflows after 60 days of repository inactivity.
 
 name: Refresh data
 
 on:
   schedule:
-    # 06:00 UTC daily. Adjust as needed (https://crontab.guru).
-    - cron: "0 6 * * *"
-  workflow_dispatch: {}
+    # Daily incremental, Mon–Sat. Minute offset off the top of the hour so we
+    # don't pile onto GitHub's cron peak.
+    - cron: "17 6 * * 1-6"
+    # Weekly full reconciliation, Sunday (rebuilds from complete history — D2a).
+    - cron: "40 7 * * 0"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Pipeline mode"
+        required: true
+        default: "fetch"
+        type: choice
+        options: ["fetch", "reconcile", "reclassify"]
+  push:
+    # An admin override commit triggers a fast reclassify-only run (D1).
+    paths:
+      - "overrides.json"
 
-# Allow the workflow to commit the generated data files back to the repo.
+# Commit the generated data files back to the repo.
 permissions:
   contents: write
 
@@ -26,31 +52,54 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    # Well under the 6-hour job cap; the resumable backfill checkpoints if it
+    # runs long and resumes on the next run.
+    timeout-minutes: 50
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: "20"
+          node-version-file: ".nvmrc"
           cache: "npm"
 
       - name: Install dependencies
         run: npm ci
 
-      # Runs the data pipeline (scripts/fetch.ts -> compute -> classify).
-      # Uses the built-in GITHUB_TOKEN (5,000 req/hr) to read public data.
-      - name: Fetch + compute data
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npm run fetch
+      - name: Select pipeline mode
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            cmd=reclassify
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            cmd="${{ inputs.mode }}"
+          elif [ "${{ github.event.schedule }}" = "40 7 * * 0" ]; then
+            cmd=reconcile
+          else
+            cmd=fetch
+          fi
+          echo "cmd=$cmd" >> "$GITHUB_OUTPUT"
+          echo "Selected pipeline mode: $cmd"
 
-      - name: Commit updated data
+      # METRICS_FETCH_TOKEN (fine-grained PAT, 5,000 req/hr — Contents+Metadata
+      # read on the single target repo, ≤90-day expiry) is preferred; the
+      # pipeline falls back to GITHUB_TOKEN (1,000 req/hr per repo) with a
+      # logged warning if the secret is unset. Reclassify uses neither.
+      - name: Run pipeline (${{ steps.mode.outputs.cmd }})
+        env:
+          METRICS_FETCH_TOKEN: ${{ secrets.METRICS_FETCH_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run ${{ steps.mode.outputs.cmd }}
+
+      - name: Commit updated data (only on change)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/
+          # Derived JSON ships from public/data/ (served by Pages, D10);
+          # the complete raw history + fetch state live under data/raw/.
+          git add public/data data/raw
           if git diff --staged --quiet; then
             echo "No data changes to commit."
           else

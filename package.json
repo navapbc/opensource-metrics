@@ -13,6 +13,7 @@
     "preview": "vite preview",
     "fetch": "tsx scripts/run.ts",
     "reclassify": "tsx scripts/run.ts --reclassify-only",
+    "reconcile": "tsx scripts/run.ts --reconcile",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
     "test": "vitest run",
     "test:watch": "vitest"

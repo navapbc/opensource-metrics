@@ -73,6 +73,11 @@ function packageVersions(): Record<string, string> {
 
 async function main() {
   const reclassifyOnly = process.argv.includes("--reclassify-only");
+  // Full reconciliation (D2a): rebuild raw history from scratch so items
+  // deleted/spam-removed upstream stop counting (incremental never re-surfaces
+  // deletions). Starts from an empty set + fresh state and crawls fully.
+  const reconcile = process.argv.includes("--reconcile");
+
   const { config, bots } = loadConfig();
   const overrides = loadOverrides();
   const repoSlug = config.defaultRepo;
@@ -80,23 +85,35 @@ async function main() {
   if (!repoRef) throw new Error(`defaultRepo ${repoSlug} not found in config`);
 
   const rawDir = join(ROOT, RAW_DIR);
-  let prs = readJsonIfExists<RawPR[]>(`${RAW_DIR}/prs.json`, []);
-  let issues = readJsonIfExists<RawIssue[]>(`${RAW_DIR}/issues.json`, []);
-  let state = readJsonIfExists<FetchState>(`${RAW_DIR}/state.json`, initialState(repoSlug));
+  let prs = reconcile ? [] : readJsonIfExists<RawPR[]>(`${RAW_DIR}/prs.json`, []);
+  let issues = reconcile ? [] : readJsonIfExists<RawIssue[]>(`${RAW_DIR}/issues.json`, []);
+  let state = reconcile
+    ? initialState(repoSlug)
+    : readJsonIfExists<FetchState>(`${RAW_DIR}/state.json`, initialState(repoSlug));
 
   if (reclassifyOnly) {
     console.log(
       `[run] reclassify-only: recomputing derived metrics from ${prs.length} PRs / ${issues.length} issues in the committed cache (no fetch).`,
     );
   } else {
+    if (reconcile) {
+      console.log(
+        "[run] reconcile: rebuilding raw history from scratch to reconcile upstream deletions (D2a).",
+      );
+    }
     const token = resolveToken(process.env);
     if (token.source === "GITHUB_TOKEN") {
       console.warn(
         "[run] WARNING: using GITHUB_TOKEN (1,000 req/hr per repo). Set METRICS_FETCH_TOKEN (fine-grained PAT) for 5,000 req/hr.",
       );
     }
+    // Reconcile ignores the page budget so it can crawl to completion in one run.
     const maxPagesEnv = process.env.METRICS_MAX_PAGES;
-    const maxPagesPerRun = maxPagesEnv ? Number(maxPagesEnv) : undefined;
+    const maxPagesPerRun = reconcile
+      ? undefined
+      : maxPagesEnv
+        ? Number(maxPagesEnv)
+        : undefined;
 
     const graphql = await createGraphQLClient(token.token);
     const result = await fetchRepoData(graphql, {
