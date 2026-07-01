@@ -1,7 +1,7 @@
 {
   "fetch": {
     "backfillComplete": false,
-    "completedAt": "2026-07-01T14:36:49.265Z",
+    "completedAt": "2026-07-01T18:06:25.543Z",
     "updatedAtWatermark": null
   },
   "files": {
@@ -23,18 +23,18 @@
     },
     "public/data/current.json": {
       "bytes": 399,
-      "sha256": "db19fd2c294732309d52f15c69af71f55c447559e857a871a096bd7f9b1432f0"
+      "sha256": "a359f740b40be0a9200152a7552c0c62e33fc5c7302afd0334876a3019f26c67"
     },
     "public/data/snapshots/2026-07-01.json": {
       "bytes": 1022,
-      "sha256": "ab38f5ef0bd4f85041c718f7e589f9214663c7e9803ff4db8978ecc6370e25ac"
+      "sha256": "1978e4356f3369dd90959b3d4bb531cd8ae9dbb1e52dd919ee5286872f66b4a9"
     },
     "public/data/timeseries.json": {
       "bytes": 402,
-      "sha256": "0157e25c094f650a1cbdde9db41ece6b523b57aff79e17295f5d2497696479cb"
+      "sha256": "e3e62c6a635b7a5bfb5e38eabe35ac76e8a4455c63c7faaea53826cab1f62359"
     }
   },
-  "generatedAt": "2026-07-01T14:36:49.265Z",
+  "generatedAt": "2026-07-01T18:06:25.543Z",
   "provenance": [
     "Derived files are recomputed deterministically from data/raw/prs.json + issues.json.",
     "Counts reflect contributions observed as of the last full reconciliation (D2a).",
