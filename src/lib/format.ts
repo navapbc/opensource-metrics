@@ -18,6 +18,17 @@ export function formatDateTimeUTC(iso: string): string {
   return `${date}, ${time} UTC`;
 }
 
+/** Short UTC date, e.g. "Jun 20, 2026", or "—" when null. */
+export function formatDateShort(iso: string | null): string {
+  if (!iso) return "—";
+  return new Date(iso).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+}
+
 /** Compact relative age, e.g. "3 days ago", "5 hours ago", "just now". */
 export function timeAgo(iso: string, now: number): string {
   const diffMs = now - new Date(iso).getTime();

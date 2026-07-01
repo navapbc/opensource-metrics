@@ -5,7 +5,7 @@
 // result of fs.readFileSync + JSON.parse. `parseJson` is provided for the
 // malformed-JSON case so errors name the offending file.
 
-import type { BotsConfig, ReposConfig } from "../types.ts";
+import type { BotsConfig, Classification, Overrides, ReposConfig } from "../types.ts";
 
 const DEFAULT_STALENESS_DAYS = 14;
 const DEFAULT_RESPONSE_GRACE_DAYS = 14;
@@ -173,4 +173,36 @@ export function parseBotsConfig(
 /** Resolve a "owner/name" slug into the matching RepoRef from config. */
 export function resolveRepo(config: ReposConfig, slug: string) {
   return config.repos.find((r) => `${r.owner}/${r.name}` === slug);
+}
+
+/**
+ * Validate an overrides.json payload. Used by the pipeline on load and by the
+ * Admin panel as a client-side integrity guard before committing (Unit 10).
+ */
+export function parseOverrides(
+  raw: unknown,
+  source = "overrides.json",
+): Overrides {
+  if (!isRecord(raw)) throw new ConfigError(source, "expected a JSON object");
+
+  const contributorsRaw = raw.contributors ?? {};
+  if (!isRecord(contributorsRaw)) {
+    throw new ConfigError(source, `"contributors" must be an object`);
+  }
+  const contributors: Record<string, Classification> = {};
+  for (const [login, value] of Object.entries(contributorsRaw)) {
+    if (value !== "internal" && value !== "external") {
+      throw new ConfigError(
+        source,
+        `contributors["${login}"] must be "internal" or "external" (got ${JSON.stringify(value)})`,
+      );
+    }
+    contributors[login] = value;
+  }
+
+  return {
+    updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : "1970-01-01T00:00:00Z",
+    updatedBy: typeof raw.updatedBy === "string" ? raw.updatedBy : "",
+    contributors,
+  };
 }
