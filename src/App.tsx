@@ -1,6 +1,5 @@
 import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
-import reposJson from "../config/repos.json";
-import { parseReposConfig } from "./lib/config.ts";
+import { appConfig as config } from "./lib/appConfig.ts";
 import { useResource } from "./hooks/useResource.ts";
 import { loadCurrent } from "./lib/data.ts";
 import { formatDateTimeUTC, shortSha } from "./lib/format.ts";
@@ -13,9 +12,6 @@ import { Admin } from "./pages/Admin.tsx";
 import type { Resource } from "./hooks/useResource.ts";
 import type { Current } from "./types.ts";
 import "./app.css";
-
-// Config is committed + validated (Unit 2 tests); parse once at module load.
-const config = parseReposConfig(reposJson);
 
 const TABS: TabDef[] = [
   { to: "/", label: "Operational" },
