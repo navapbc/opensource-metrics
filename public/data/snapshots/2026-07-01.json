@@ -1,0 +1,38 @@
+{
+  "contributors": [],
+  "current": {
+    "commitSha": "7e147bb0757f3678ebc9a727139455cf0c2e1a2b",
+    "generatedAt": "2026-07-01T14:36:49.265Z",
+    "historyComplete": false,
+    "openExternalIssues": [],
+    "openExternalPRs": [],
+    "repo": "HHS/simpler-grants-gov",
+    "summary": {
+      "awaitingFirstResponseCount": 0,
+      "oldestOpenPRAgeDays": null,
+      "openExternalIssueCount": 0,
+      "openExternalPRCount": 0,
+      "stalePRCount": 0
+    }
+  },
+  "date": "2026-07-01",
+  "generatedAt": "2026-07-01T14:36:49.265Z",
+  "repo": "HHS/simpler-grants-gov",
+  "timeseries": {
+    "generatedAt": "2026-07-01T14:36:49.265Z",
+    "historyComplete": false,
+    "leaderboard": [],
+    "monthly": [],
+    "repo": "HHS/simpler-grants-gov",
+    "responsiveness": {
+      "eligibleForNeverAnswered": 0,
+      "medianHours": null,
+      "medianTimeToMergeHours": null,
+      "neverAnsweredCount": 0,
+      "neverAnsweredRatio": null,
+      "p15Hours": null,
+      "p85Hours": null,
+      "respondedCount": 0
+    }
+  }
+}

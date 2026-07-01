@@ -1,0 +1,17 @@
+{
+  "generatedAt": "2026-07-01T14:36:49.265Z",
+  "historyComplete": false,
+  "leaderboard": [],
+  "monthly": [],
+  "repo": "HHS/simpler-grants-gov",
+  "responsiveness": {
+    "eligibleForNeverAnswered": 0,
+    "medianHours": null,
+    "medianTimeToMergeHours": null,
+    "neverAnsweredCount": 0,
+    "neverAnsweredRatio": null,
+    "p15Hours": null,
+    "p85Hours": null,
+    "respondedCount": 0
+  }
+}
