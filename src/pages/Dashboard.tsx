@@ -7,6 +7,8 @@ import { loadTimeseries } from "../lib/data.ts";
 import { Loading } from "../components/states/Loading.tsx";
 import { EmptyState } from "../components/states/EmptyState.tsx";
 import { ErrorState } from "../components/states/ErrorState.tsx";
+import { SummaryCards } from "../components/SummaryCards.tsx";
+import { QueueTable } from "../components/QueueTable.tsx";
 import type { Current } from "../types.ts";
 
 export function Operational({ resource }: { resource: Resource<Current> }) {
@@ -14,15 +16,25 @@ export function Operational({ resource }: { resource: Resource<Current> }) {
   if (resource.status === "empty") return <EmptyState />;
   if (resource.status === "error") return <ErrorState error={resource.error} />;
 
-  const { summary } = resource.data;
-  // Unit 8 replaces this with SummaryCards + QueueTable.
+  const { summary, openExternalPRs, openExternalIssues } = resource.data;
+
   return (
-    <section aria-label="Operational view">
+    <section aria-label="Operational view" className="operational">
       <h1>Operational</h1>
-      <p>
-        {summary.openExternalPRCount} open external PRs ·{" "}
-        {summary.awaitingFirstResponseCount} awaiting first response
-      </p>
+      <p className="section-lede">What community work is open now, and what’s waiting on us.</p>
+
+      <SummaryCards summary={summary} />
+
+      <QueueTable
+        items={openExternalPRs}
+        caption="Open external pull requests"
+        emptyMessage="No open external PRs right now."
+      />
+      <QueueTable
+        items={openExternalIssues}
+        caption="Open external issues"
+        emptyMessage="No open external issues right now."
+      />
     </section>
   );
 }
