@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+      Content Security Policy for a write-capable admin token on a public site.
+      Finalized/verified against the real production build in Unit 12.
+      - default-src 'none': deny by default.
+      - script-src 'self': only bundled scripts, no CDN (Octokit is NOT bundled
+        in the browser; the admin write uses plain fetch).
+      - connect-src 'self' + api.github.com: data fetch is 'self'; the admin
+        Contents API write and reads go to api.github.com.
+      - img-src avatars: GitHub avatars in the contributor/leaderboard tables.
+      - style-src 'unsafe-inline': Vite/Recharts inject runtime styles; no inline scripts.
+      NOTE: frame-ancestors/form-action are NOT enforceable via <meta> (spec) and
+      GitHub Pages can't emit headers — clickjacking is instead blocked by the
+      runtime top-frame guard in main.tsx.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' https://avatars.githubusercontent.com data:; style-src 'self' 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    />
+    <title>Open Source Contributor Dashboard</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

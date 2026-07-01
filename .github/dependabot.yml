@@ -1,0 +1,19 @@
+# Keep dependencies and pinned GitHub Actions current. Security-relevant on a
+# public site that holds a write-capable token in the browser (plan D8/D9):
+# a stale, compromised dependency could exfiltrate the admin PAT.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    groups:
+      dev-dependencies:
+        dependency-type: "development"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10

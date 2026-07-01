@@ -1,0 +1,64 @@
+{
+  "fetch": {
+    "backfillComplete": false,
+    "completedAt": "2026-07-01T14:36:49.265Z",
+    "updatedAtWatermark": null
+  },
+  "files": {
+    "data/raw/issues.json": {
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "data/raw/prs.json": {
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "data/raw/state.json": {
+      "bytes": 253,
+      "sha256": "f8395acedbf05df91f9522dcb8f0229a99e650ba00239c31b0753242dc74a3ff"
+    },
+    "public/data/contributors.json": {
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "public/data/current.json": {
+      "bytes": 399,
+      "sha256": "db19fd2c294732309d52f15c69af71f55c447559e857a871a096bd7f9b1432f0"
+    },
+    "public/data/snapshots/2026-07-01.json": {
+      "bytes": 1022,
+      "sha256": "ab38f5ef0bd4f85041c718f7e589f9214663c7e9803ff4db8978ecc6370e25ac"
+    },
+    "public/data/timeseries.json": {
+      "bytes": 402,
+      "sha256": "0157e25c094f650a1cbdde9db41ece6b523b57aff79e17295f5d2497696479cb"
+    }
+  },
+  "generatedAt": "2026-07-01T14:36:49.265Z",
+  "provenance": [
+    "Derived files are recomputed deterministically from data/raw/prs.json + issues.json.",
+    "Counts reflect contributions observed as of the last full reconciliation (D2a).",
+    "The manifest is not self-checksummed; generatedAt and fetch timestamps are time-varying."
+  ],
+  "repo": "HHS/simpler-grants-gov",
+  "schemaVersion": 1,
+  "source": {
+    "api": "graphql",
+    "endpoint": "https://api.github.com/graphql",
+    "params": {
+      "nestedPageSize": 20,
+      "outerPageSize": 25,
+      "reclassifyOnly": true
+    }
+  },
+  "tool": {
+    "node": "v20.19.0",
+    "packageVersions": {
+      "octokit": "^5.0.0",
+      "react": "^19.2.0",
+      "recharts": "^3.9.0",
+      "typescript": "^5.9.0",
+      "vite": "^8.1.0"
+    }
+  }
+}
