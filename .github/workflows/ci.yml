@@ -30,8 +30,13 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      # Build before test so the CSP build-output check (src/security/csp.test.ts)
+      # verifies the real production HTML.
+      - name: Build
+        run: npm run build
+
       - name: Test
         run: npm test
 
-      - name: Build
-        run: npm run build
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
