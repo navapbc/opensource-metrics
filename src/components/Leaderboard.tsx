@@ -22,7 +22,7 @@ export function Leaderboard({ leaders }: { leaders: Leader[] }) {
               <th scope="col">#</th>
               <th scope="col">Contributor</th>
               <th scope="col">Merged PRs</th>
-              <th scope="col">Total PRs</th>
+              <th scope="col">External PRs</th>
             </tr>
           </thead>
           <tbody>
@@ -42,7 +42,7 @@ export function Leaderboard({ leaders }: { leaders: Leader[] }) {
                       />
                     )}
                     <a
-                      href={`https://github.com/${leader.login}`}
+                      href={`https://github.com/${encodeURIComponent(leader.login)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                     >

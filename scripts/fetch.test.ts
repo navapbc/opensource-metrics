@@ -164,7 +164,126 @@ describe("fetchRepoData — backfill", () => {
   });
 });
 
+function issueNode(number: number, overrides: Partial<GqlIssueNode> = {}): GqlIssueNode {
+  return {
+    number,
+    title: `Issue ${number}`,
+    url: `https://github.com/o/r/issues/${number}`,
+    createdAt: "2026-01-01T00:00:00Z",
+    updatedAt: "2026-06-10T00:00:00Z",
+    closedAt: null,
+    state: "OPEN",
+    author: gqlActor(`reporter${number}`),
+    labels: { nodes: [] },
+    comments: events(),
+    ...overrides,
+  };
+}
+
+describe("fetchRepoData — nested overflow", () => {
+  it("resolves PR review AND comment overflow simultaneously without duplicating events", async () => {
+    const graphql: GraphQLFn = (async (query: string, vars: Record<string, unknown>) => {
+      if (query.includes("pullRequests(")) {
+        return prPage(
+          [
+            prNode(1, {
+              reviews: events([{ author: gqlActor("r1"), createdAt: "2026-06-01T00:00:00Z" }], true, "rc1"),
+              comments: events([{ author: gqlActor("c1"), createdAt: "2026-06-01T00:00:00Z" }], true, "cc1"),
+            }),
+          ],
+          false,
+          null,
+        );
+      }
+      if (query.includes("pullRequest(number")) {
+        // Reviews finish this page; comments still have one more.
+        expect(vars.reviewsAfter).toBe("rc1");
+        return {
+          repository: {
+            pullRequest: {
+              reviews: events([{ author: gqlActor("r2"), createdAt: "2026-06-02T00:00:00Z" }], false, null),
+              comments: events([{ author: gqlActor("c2"), createdAt: "2026-06-02T00:00:00Z" }], false, null),
+            },
+          },
+        };
+      }
+      if (query.includes("issues(")) return emptyIssues;
+      throw new Error("unexpected");
+    }) as GraphQLFn;
+
+    const result = await fetchRepoData(graphql, { ...baseOpts, state: initialState("o/r") });
+    // Each connection assembled exactly its two events — no duplicate first page.
+    expect(result.prs[0].reviews.map((r) => r.author?.login)).toEqual(["r1", "r2"]);
+    expect(result.prs[0].comments.map((c) => c.author?.login)).toEqual(["c1", "c2"]);
+  });
+
+  it("resolves issue comment overflow with a follow-up query", async () => {
+    const graphql: GraphQLFn = (async (query: string, vars: Record<string, unknown>) => {
+      if (query.includes("pullRequests(")) return prPage([], false, null);
+      if (query.includes("issue(number")) {
+        expect(vars.commentsAfter).toBe("ic1");
+        return {
+          repository: {
+            issue: {
+              comments: events([{ author: gqlActor("late"), createdAt: "2026-06-03T00:00:00Z" }], false, null),
+            },
+          },
+        };
+      }
+      if (query.includes("issues(")) {
+        return issuePage(
+          [issueNode(5, { comments: events([{ author: gqlActor("early"), createdAt: "2026-06-02T00:00:00Z" }], true, "ic1") })],
+          false,
+          null,
+        );
+      }
+      throw new Error("unexpected");
+    }) as GraphQLFn;
+
+    const result = await fetchRepoData(graphql, { ...baseOpts, state: initialState("o/r") });
+    expect(result.issues[0].comments.map((c) => c.author?.login)).toEqual(["early", "late"]);
+  });
+});
+
 describe("fetchRepoData — incremental", () => {
+  it("ignores the page budget so it never advances the watermark past unfetched pages", async () => {
+    let prQueries = 0;
+    const graphql: GraphQLFn = (async (query: string, vars: Record<string, unknown>) => {
+      if (query.includes("pullRequests(")) {
+        prQueries += 1;
+        if (vars.after == null) {
+          return prPage([prNode(10, { updatedAt: "2026-06-20T00:00:00Z" })], true, "c1");
+        }
+        // Second page contains a newer item then one older than the watermark.
+        return prPage(
+          [
+            prNode(11, { updatedAt: "2026-06-15T00:00:00Z" }),
+            prNode(9, { updatedAt: "2026-05-01T00:00:00Z" }),
+          ],
+          true,
+          "c2",
+        );
+      }
+      if (query.includes("issues(")) return issuePage([], false, null);
+      throw new Error("unexpected");
+    }) as GraphQLFn;
+
+    const state = {
+      ...initialState("o/r"),
+      backfillComplete: true,
+      prsBackfillDone: true,
+      issuesBackfillDone: true,
+      updatedAtWatermark: "2026-06-01T00:00:00Z",
+    };
+    // Budget of 1 must NOT truncate the incremental crawl (the P1 data-loss bug).
+    const result = await fetchRepoData(graphql, { ...baseOpts, state, maxPagesPerRun: 1 });
+
+    expect(prQueries).toBe(2); // paginated past the budget to the watermark
+    expect(result.prs.map((p) => p.number)).toEqual([10, 11]);
+    expect(result.prStop).toBe("caught-up");
+  });
+
+
   it("fetches only items newer than the watermark and stops at older ones", async () => {
     const graphql: GraphQLFn = (async (query: string) => {
       if (query.includes("pullRequests(")) {

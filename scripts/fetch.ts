@@ -226,55 +226,77 @@ export async function fetchRepoData(
     ? watermarkCutoff(state.updatedAtWatermark)
     : undefined;
 
-  const prResult = await paginateOuter<GqlPRNode, RawPR>({
-    graphql,
-    query: incremental ? PR_INCREMENTAL_QUERY : PR_BACKFILL_QUERY,
-    owner,
-    name,
-    pageSize: outerPageSize,
-    startCursor: incremental ? null : state.endCursor.prs,
-    maxPages: maxPagesPerRun,
-    extract: (data) =>
-      (data as { repository: { pullRequests: GqlConnection<GqlPRNode> } })
-        .repository.pullRequests,
-    normalize: normalizePRNode,
-    resolveOverflow: (raw, node) =>
-      resolvePROverflow(graphql, owner, name, nestedPageSize, raw, node),
-    cutoffMs,
-  });
+  // Incremental runs are bounded by the watermark cutoff, not a page budget:
+  // applying maxPagesPerRun here would advance the watermark past unfetched
+  // (still-newer-than-watermark) pages and silently drop those updates. Only
+  // the initial backfill uses the page budget.
+  const effectiveMaxPages = incremental ? undefined : maxPagesPerRun;
 
-  const issueResult = await paginateOuter<GqlIssueNode, RawIssue>({
-    graphql,
-    query: incremental ? ISSUE_INCREMENTAL_QUERY : ISSUE_BACKFILL_QUERY,
-    owner,
-    name,
-    pageSize: outerPageSize,
-    startCursor: incremental ? null : state.endCursor.issues,
-    maxPages: maxPagesPerRun,
-    // The GraphQL `issues` connection excludes pull requests by definition.
-    extract: (data) =>
-      (data as { repository: { issues: GqlConnection<GqlIssueNode> } })
-        .repository.issues,
-    normalize: normalizeIssueNode,
-    resolveOverflow: (raw, node) =>
-      resolveIssueOverflow(graphql, owner, name, nestedPageSize, raw, node),
-    cutoffMs,
-  });
+  // During backfill, skip a connection whose backfill already exhausted so we
+  // don't re-crawl it from the start while the other connection catches up.
+  const skipPrs = !incremental && state.prsBackfillDone;
+  const skipIssues = !incremental && state.issuesBackfillDone;
+  const alreadyDone: OuterResult<never> = { items: [], endCursor: null, stop: "exhausted" };
 
-  const backfillComplete = incremental
-    ? true
-    : prResult.stop === "exhausted" && issueResult.stop === "exhausted";
+  const prResult = skipPrs
+    ? (alreadyDone as OuterResult<RawPR>)
+    : await paginateOuter<GqlPRNode, RawPR>({
+        graphql,
+        query: incremental ? PR_INCREMENTAL_QUERY : PR_BACKFILL_QUERY,
+        owner,
+        name,
+        pageSize: outerPageSize,
+        startCursor: incremental ? null : state.endCursor.prs,
+        maxPages: effectiveMaxPages,
+        extract: (data) =>
+          (data as { repository: { pullRequests: GqlConnection<GqlPRNode> } })
+            .repository.pullRequests,
+        normalize: normalizePRNode,
+        resolveOverflow: (raw, node) =>
+          resolvePROverflow(graphql, owner, name, nestedPageSize, raw, node),
+        cutoffMs,
+      });
+
+  const issueResult = skipIssues
+    ? (alreadyDone as OuterResult<RawIssue>)
+    : await paginateOuter<GqlIssueNode, RawIssue>({
+        graphql,
+        query: incremental ? ISSUE_INCREMENTAL_QUERY : ISSUE_BACKFILL_QUERY,
+        owner,
+        name,
+        pageSize: outerPageSize,
+        startCursor: incremental ? null : state.endCursor.issues,
+        maxPages: effectiveMaxPages,
+        // The GraphQL `issues` connection excludes pull requests by definition.
+        extract: (data) =>
+          (data as { repository: { issues: GqlConnection<GqlIssueNode> } })
+            .repository.issues,
+        normalize: normalizeIssueNode,
+        resolveOverflow: (raw, node) =>
+          resolveIssueOverflow(graphql, owner, name, nestedPageSize, raw, node),
+        cutoffMs,
+      });
+
+  // Per-connection completion is persisted so an exhausted connection stays
+  // done across resumable runs. Overall backfill is the AND of both.
+  const prsBackfillDone =
+    incremental || state.prsBackfillDone || prResult.stop === "exhausted";
+  const issuesBackfillDone =
+    incremental || state.issuesBackfillDone || issueResult.stop === "exhausted";
+  const backfillComplete = prsBackfillDone && issuesBackfillDone;
 
   const nowIso = new Date(now).toISOString();
   const nextState: FetchState = {
     repo: `${owner}/${name}`,
     endCursor: {
-      prs: backfillComplete ? null : prResult.endCursor,
-      issues: backfillComplete ? null : issueResult.endCursor,
+      prs: prsBackfillDone ? null : prResult.endCursor,
+      issues: issuesBackfillDone ? null : issueResult.endCursor,
     },
-    // Advance the watermark to now once we are (or become) fully backfilled.
+    // Advance the watermark to now only once fully backfilled.
     updatedAtWatermark: backfillComplete ? nowIso : state.updatedAtWatermark,
     backfillComplete,
+    prsBackfillDone,
+    issuesBackfillDone,
     runCount: state.runCount + 1,
     lastRunAt: nowIso,
   };

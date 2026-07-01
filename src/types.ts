@@ -137,8 +137,11 @@ export interface FetchState {
   };
   /** ISO timestamp watermark for incremental (updatedAt-based) fetches. */
   updatedAtWatermark: string | null;
-  /** True once the initial full backfill has crawled the entire frontier. */
+  /** True once BOTH connections' initial backfill has exhausted. */
   backfillComplete: boolean;
+  /** Per-connection backfill completion (persisted so it survives resumes). */
+  prsBackfillDone: boolean;
+  issuesBackfillDone: boolean;
   /** Number of resumable runs executed (for the K-run stall warning). */
   runCount: number;
   /** ISO timestamp of the most recent run. */

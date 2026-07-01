@@ -17,5 +17,8 @@ node_modules/.tmp/
 .DS_Store
 *.log
 
+# Local tooling artifacts (code-review runs, etc.)
+.context/
+
 # NOTE: public/data/ and data/raw/ are intentionally NOT ignored —
 # committed derived + raw JSON is the persistence and audit layer.

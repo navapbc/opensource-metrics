@@ -103,18 +103,18 @@ export function writeOutputs(opts: WriteOptions): Manifest {
 
   // Order matters only for readability; content is deterministic per file.
   const staged: StagedFile[] = [
-    d(derivedDir, "current.json", output.current),
-    d(derivedDir, "contributors.json", output.contributors),
-    d(derivedDir, "timeseries.json", output.timeseries),
+    stageDerived(derivedDir, "current.json", output.current),
+    stageDerived(derivedDir, "contributors.json", output.contributors),
+    stageDerived(derivedDir, "timeseries.json", output.timeseries),
     // Same-day re-runs overwrite the snapshot rather than duplicating.
-    dLabeled(
+    stageFile(
       join(derivedDir, "snapshots", `${snapshotDate}.json`),
       `${DERIVED_DIR}/snapshots/${snapshotDate}.json`,
       snapshot,
     ),
-    r(rawDir, "prs.json", raw.prs),
-    r(rawDir, "issues.json", raw.issues),
-    r(rawDir, "state.json", state),
+    stageRaw(rawDir, "prs.json", raw.prs),
+    stageRaw(rawDir, "issues.json", raw.issues),
+    stageRaw(rawDir, "state.json", state),
   ];
 
   for (const file of staged) {
@@ -134,18 +134,18 @@ export function writeOutputs(opts: WriteOptions): Manifest {
   return manifest;
 }
 
-function d(
+function stageDerived(
   derivedDir: string,
   name: string,
   value: Current | Contributor[] | Timeseries,
 ): StagedFile {
-  return dLabeled(join(derivedDir, name), `${DERIVED_DIR}/${name}`, value);
+  return stageFile(join(derivedDir, name), `${DERIVED_DIR}/${name}`, value);
 }
 
-function r(rawDir: string, name: string, value: unknown): StagedFile {
-  return dLabeled(join(rawDir, name), `${RAW_DIR}/${name}`, value);
+function stageRaw(rawDir: string, name: string, value: unknown): StagedFile {
+  return stageFile(join(rawDir, name), `${RAW_DIR}/${name}`, value);
 }
 
-function dLabeled(path: string, label: string, value: unknown): StagedFile {
+function stageFile(path: string, label: string, value: unknown): StagedFile {
   return { path, label, text: stableStringify(value) };
 }

@@ -104,5 +104,12 @@ jobs:
             echo "No data changes to commit."
           else
             git commit -m "chore(data): snapshot $(date -u +%Y-%m-%d)"
-            git push
+            # An admin overrides commit (a separate trigger, different concurrency
+            # group) can land between checkout and push. Rebase onto the latest
+            # main and retry so a non-fast-forward doesn't discard this snapshot.
+            for attempt in 1 2 3; do
+              if git push; then break; fi
+              echo "push rejected (attempt $attempt) — rebasing onto origin/main"
+              git pull --rebase origin main || exit 1
+            done
           fi

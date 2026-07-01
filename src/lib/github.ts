@@ -6,11 +6,20 @@
 
 import { parseOverrides } from "./config.ts";
 import { stableStringify } from "./json.ts";
-import type { Overrides } from "../types.ts";
+import type { Classification, Overrides } from "../types.ts";
+
+/** An edit set: login -> classification, or null to remove the override. */
+export type OverrideEdits = Record<string, Classification | null>;
 
 const GITHUB_API = "https://api.github.com";
 const API_VERSION = "2022-11-28";
 const OVERRIDES_PATH = "overrides.json";
+const REQUEST_TIMEOUT_MS = 15000;
+
+/** Abort a request that hangs, so the admin UI never stalls indefinitely. */
+function requestTimeout(): AbortSignal {
+  return AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+}
 
 export interface GitHubTarget {
   owner: string;
@@ -82,6 +91,7 @@ export async function getOverridesFile(
     headers: token
       ? authHeaders(token)
       : { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": API_VERSION },
+    signal: requestTimeout(),
   });
 
   if (res.status === 404) {
@@ -102,7 +112,10 @@ export async function getAuthenticatedLogin(
   token: string,
   fetchImpl: typeof fetch = fetch,
 ): Promise<string> {
-  const res = await fetchImpl(`${GITHUB_API}/user`, { headers: authHeaders(token) });
+  const res = await fetchImpl(`${GITHUB_API}/user`, {
+    headers: authHeaders(token),
+    signal: requestTimeout(),
+  });
   if (!res.ok) throw new GitHubApiError(res.status, await errorMessage(res));
   const body = (await res.json()) as { login: string };
   return body.login;
@@ -125,37 +138,80 @@ async function putOverrides(
       branch: target.branch,
       ...(sha ? { sha } : {}),
     }),
+    signal: requestTimeout(),
   });
   if (!res.ok) throw new GitHubApiError(res.status, await errorMessage(res));
   const body = (await res.json()) as { commit: { html_url: string } };
   return { commitUrl: body.commit.html_url };
 }
 
+/** Apply an edit set over a base overrides map, returning a new Overrides. */
+export function applyEdits(
+  base: Overrides,
+  edits: OverrideEdits,
+  updatedBy: string,
+  updatedAt: string,
+): Overrides {
+  const contributors: Record<string, Classification> = { ...base.contributors };
+  for (const [login, value] of Object.entries(edits)) {
+    if (value === null) delete contributors[login];
+    else contributors[login] = value;
+  }
+  return { updatedAt, updatedBy, contributors };
+}
+
+function validateEdits(edits: OverrideEdits): void {
+  for (const [login, value] of Object.entries(edits)) {
+    if (value !== null && value !== "internal" && value !== "external") {
+      throw new Error(
+        `Invalid override for "${login}": expected "internal", "external", or null`,
+      );
+    }
+  }
+}
+
 /**
- * Commit updated overrides. Validates the payload before the write (integrity
- * guard), then: GET current sha -> PUT. A 409 (stale sha) triggers a bounded
- * re-GET-and-retry — never a force-write with a stale sha.
+ * Commit override edits. To avoid clobbering a concurrent admin's changes, this
+ * merges only the caller's changed logins over a FRESHLY-READ remote map on
+ * every attempt (not a stale page-load snapshot): GET current file+sha -> merge
+ * edits -> validate -> PUT with that sha. A 409 (someone committed in between)
+ * re-reads and re-merges rather than force-writing stale content. Returns the
+ * committed overrides so the caller can refresh its local view.
  */
 export async function saveOverrides(
   target: GitHubTarget,
   token: string,
-  overrides: Overrides,
-  options: { maxRetries?: number; fetchImpl?: typeof fetch } = {},
-): Promise<{ commitUrl: string }> {
-  const { maxRetries = 2, fetchImpl = fetch } = options;
+  edits: OverrideEdits,
+  updatedBy: string,
+  options: { maxRetries?: number; fetchImpl?: typeof fetch; now?: string } = {},
+): Promise<{ commitUrl: string; overrides: Overrides }> {
+  const { maxRetries = 2, fetchImpl = fetch, now } = options;
 
-  // Client-side integrity guard: reject a malformed payload before any write.
-  parseOverrides(overrides);
-  const content = encodeBase64(stableStringify(overrides));
+  // Reject malformed edits before any network call (integrity guard).
+  validateEdits(edits);
 
-  let sha = (await getOverridesFile(target, token, fetchImpl)).sha;
   for (let attempt = 0; ; attempt++) {
+    const current = await getOverridesFile(target, token, fetchImpl);
+    const merged = applyEdits(
+      current.overrides,
+      edits,
+      updatedBy,
+      now ?? new Date().toISOString(),
+    );
+    parseOverrides(merged); // integrity guard on the merged result
+    const content = encodeBase64(stableStringify(merged));
     try {
-      return await putOverrides(target, token, content, sha, fetchImpl);
+      const { commitUrl } = await putOverrides(
+        target,
+        token,
+        content,
+        current.sha,
+        fetchImpl,
+      );
+      return { commitUrl, overrides: merged };
     } catch (err) {
       if (err instanceof GitHubApiError && err.status === 409 && attempt < maxRetries) {
-        // Stale sha — re-read the fresh sha and retry rather than force-writing.
-        sha = (await getOverridesFile(target, token, fetchImpl)).sha;
+        // Someone committed between our GET and PUT — re-read and re-merge.
         continue;
       }
       throw err;
@@ -175,6 +231,7 @@ export async function dispatchRefresh(
     method: "POST",
     headers: { ...authHeaders(token), "Content-Type": "application/json" },
     body: JSON.stringify({ ref: target.branch, inputs: { mode } }),
+    signal: requestTimeout(),
   });
   if (!res.ok) throw new GitHubApiError(res.status, await errorMessage(res));
 }

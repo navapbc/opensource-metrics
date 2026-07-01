@@ -280,6 +280,8 @@ export function initialState(repo: string): FetchState {
     endCursor: { prs: null, issues: null },
     updatedAtWatermark: null,
     backfillComplete: false,
+    prsBackfillDone: false,
+    issuesBackfillDone: false,
     runCount: 0,
     lastRunAt: null,
   };

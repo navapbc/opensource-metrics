@@ -109,7 +109,7 @@ export function ContributorTable({
                         />
                       )}
                       <a
-                        href={`https://github.com/${c.login}`}
+                        href={`https://github.com/${encodeURIComponent(c.login)}`}
                         target="_blank"
                         rel="noopener noreferrer"
                       >

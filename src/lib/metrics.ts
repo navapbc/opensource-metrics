@@ -41,6 +41,17 @@ export function monthKeyUTC(iso: string): string {
   return iso.slice(0, 7);
 }
 
+/**
+ * Locale-independent (UTF-16 code-unit) string comparator. Used for all sorted
+ * output so array order matches json.ts's key ordering and stays byte-identical
+ * across runners regardless of host locale/ICU version (reproducibility, D2).
+ * localeCompare must NOT be used for derived output — its collation is
+ * environment-dependent.
+ */
+export function byCodeUnit(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 /** Whole days between an ISO timestamp and `now` (floored, non-negative). */
 export function ageDays(iso: string, now: number): number {
   return Math.max(0, Math.floor((now - new Date(iso).getTime()) / DAY_MS));
@@ -194,8 +205,8 @@ export function computeContributors(
     };
   });
 
-  // Deterministic ordering.
-  return contributors.sort((a, b) => a.login.localeCompare(b.login));
+  // Deterministic, locale-independent ordering (see byCodeUnit).
+  return contributors.sort((a, b) => byCodeUnit(a.login, b.login));
 }
 
 // ---------------------------------------------------------------------------
@@ -438,21 +449,36 @@ export function computeTimeseries(
         returningExternalContributors: unique - isNew,
       };
     })
-    .sort((a, b) => a.month.localeCompare(b.month));
+    .sort((a, b) => byCodeUnit(a.month, b.month));
 
-  const leaderboard: Leader[] = contributors
-    .filter((c) => c.effectiveClassification === "external")
+  // Leaderboard uses the SAME per-PR external basis as the monthly series, so
+  // the two reporting sections can never disagree about who is external (a
+  // contributor-level basis would exclude maintainers-via-fork that the monthly
+  // per-PR basis counts). prCount here is the contributor's external PR count.
+  const avatarByLogin = new Map(contributors.map((c) => [c.login, c.avatarUrl]));
+  interface LeaderAgg {
+    merged: number;
+    total: number;
+  }
+  const leaderAgg = new Map<string, LeaderAgg>();
+  for (const pr of externalPRs) {
+    const login = pr.author!.login;
+    const agg = leaderAgg.get(login) ?? { merged: 0, total: 0 };
+    agg.total += 1;
+    if (pr.mergedAt !== null) agg.merged += 1;
+    leaderAgg.set(login, agg);
+  }
+  const leaderboard: Leader[] = [...leaderAgg.entries()]
+    .map(([login, agg]): Leader => ({
+      login,
+      avatarUrl: avatarByLogin.get(login) ?? "",
+      mergedPrCount: agg.merged,
+      prCount: agg.total,
+    }))
     .sort(
-      (a, b) =>
-        b.mergedPrCount - a.mergedPrCount || a.login.localeCompare(b.login),
+      (a, b) => b.mergedPrCount - a.mergedPrCount || byCodeUnit(a.login, b.login),
     )
-    .slice(0, LEADERBOARD_SIZE)
-    .map((c) => ({
-      login: c.login,
-      avatarUrl: c.avatarUrl,
-      mergedPrCount: c.mergedPrCount,
-      prCount: c.prCount,
-    }));
+    .slice(0, LEADERBOARD_SIZE);
 
   return {
     repo,

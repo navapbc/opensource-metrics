@@ -7,10 +7,15 @@
       Content Security Policy for a write-capable admin token on a public site.
       Finalized/verified against the real production build in Unit 12.
       - default-src 'none': deny by default.
-      - script-src 'self': only bundled scripts (Octokit is bundled from npm, no CDN).
-      - connect-src api.github.com: the only network egress (admin Contents API + data fetch is 'self').
-      - img-src avatars: GitHub avatars in the contributor table.
+      - script-src 'self': only bundled scripts, no CDN (Octokit is NOT bundled
+        in the browser; the admin write uses plain fetch).
+      - connect-src 'self' + api.github.com: data fetch is 'self'; the admin
+        Contents API write and reads go to api.github.com.
+      - img-src avatars: GitHub avatars in the contributor/leaderboard tables.
       - style-src 'unsafe-inline': Vite/Recharts inject runtime styles; no inline scripts.
+      NOTE: frame-ancestors/form-action are NOT enforceable via <meta> (spec) and
+      GitHub Pages can't emit headers — clickjacking is instead blocked by the
+      runtime top-frame guard in main.tsx.
     -->
     <meta
       http-equiv="Content-Security-Policy"

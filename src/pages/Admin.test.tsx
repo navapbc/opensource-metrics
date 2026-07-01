@@ -21,14 +21,25 @@ const contributors: Contributor[] = [
   },
 ];
 
-function stubFetch() {
+function stubFetch(opts: { putStatus?: number } = {}) {
+  const putStatus = opts.putStatus ?? 200;
   const fn = vi.fn(async (url: string, init?: RequestInit) => {
     const method = init?.method ?? "GET";
     if (url.includes("data/contributors.json")) {
       return { status: 200, ok: true, json: async () => contributors } as Response;
     }
+    if (url.includes("/user")) {
+      return { status: 200, ok: true, json: async () => ({ login: "admin-user" }) } as Response;
+    }
     if (url.includes("contents/overrides.json")) {
-      // File not created yet -> fallback to committed values.
+      if (method === "PUT") {
+        return {
+          status: putStatus,
+          ok: putStatus >= 200 && putStatus < 300,
+          json: async () => ({ commit: { html_url: "https://github.com/o/r/commit/abc" }, message: "Bad credentials" }),
+        } as Response;
+      }
+      // GET: file not created yet -> empty overrides.
       return { status: 404, ok: false, json: async () => ({ message: "Not Found" }) } as Response;
     }
     return { status: 200, ok: true, json: async () => ({ method }) } as Response;
@@ -91,5 +102,39 @@ describe("Admin panel", () => {
     await userEvent.click(within(row).getByRole("radio", { name: "Internal" }));
 
     expect(screen.getByRole("button", { name: /Save classifications/ })).toBeEnabled();
+  });
+
+  it("saves edits and shows a success status with a commit link", async () => {
+    const fetchFn = stubFetch();
+    renderAdmin();
+    await screen.findByRole("link", { name: "ext-dev" });
+
+    await userEvent.type(screen.getByLabelText("GitHub token"), "github_pat_x");
+    const row = screen.getByRole("row", { name: /ext-dev/ });
+    await userEvent.click(within(row).getByRole("radio", { name: "Internal" }));
+    await userEvent.click(screen.getByRole("button", { name: /Save classifications/ }));
+
+    expect(await screen.findByText(/Saved\./)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /View commit/ })).toHaveAttribute(
+      "href",
+      "https://github.com/o/r/commit/abc",
+    );
+    // The PUT body merged the edit (ext-dev -> internal).
+    const put = fetchFn.mock.calls.find(([, init]) => (init as RequestInit)?.method === "PUT")!;
+    const body = JSON.parse((put[1] as RequestInit).body as string);
+    expect(body).toHaveProperty("content");
+  });
+
+  it("surfaces a specific error when the save fails", async () => {
+    stubFetch({ putStatus: 401 });
+    renderAdmin();
+    await screen.findByRole("link", { name: "ext-dev" });
+
+    await userEvent.type(screen.getByLabelText("GitHub token"), "bad-token");
+    const row = screen.getByRole("row", { name: /ext-dev/ });
+    await userEvent.click(within(row).getByRole("radio", { name: "Internal" }));
+    await userEvent.click(screen.getByRole("button", { name: /Save classifications/ }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Couldn’t save/);
   });
 });

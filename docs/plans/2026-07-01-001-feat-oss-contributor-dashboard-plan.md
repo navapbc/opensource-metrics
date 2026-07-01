@@ -1,7 +1,7 @@
 ---
 title: "feat: Open Source Contributor Dashboard (all-in-GitHub)"
 type: feat
-status: active
+status: completed
 date: 2026-07-01
 origin: docs/brainstorms/oss-contributor-dashboard-requirements.md
 ---
@@ -184,7 +184,7 @@ An OSS lead needs one shareable URL answering two questions without manual data 
 
 ## Implementation Units
 
-- [ ] **Unit 1: Project scaffold + workflow relocation**
+- [x] **Unit 1: Project scaffold + workflow relocation**
 
 **Goal:** Stand up the Vite + React + TS project, config files, and move the two CI workflows into `.github/workflows/` honoring their existing assumptions.
 
@@ -216,7 +216,7 @@ An OSS lead needs one shareable URL answering two questions without manual data 
 
 ---
 
-- [ ] **Unit 2: Shared types + config loader**
+- [x] **Unit 2: Shared types + config loader**
 
 **Goal:** Define TS types for every data-file shape and a config loader, shared by pipeline and app.
 
@@ -242,7 +242,7 @@ An OSS lead needs one shareable URL answering two questions without manual data 
 
 ---
 
-- [ ] **Unit 3: Shared classification module**
+- [x] **Unit 3: Shared classification module**
 
 **Goal:** Implement the single-source classification precedence used by both pipeline and UI.
 
@@ -271,7 +271,7 @@ An OSS lead needs one shareable URL answering two questions without manual data 
 
 ---
 
-- [ ] **Unit 4: GitHub fetch layer (GraphQL, resumable backfill)**
+- [x] **Unit 4: GitHub fetch layer (GraphQL, resumable backfill)**
 
 **Goal:** Fetch full + incremental PR/issue history (with nested reviews/comments) within rate limits, resumably.
 
@@ -302,7 +302,7 @@ An OSS lead needs one shareable URL answering two questions without manual data 
 
 ---
 
-- [ ] **Unit 5: Compute metrics, snapshots, and manifest**
+- [x] **Unit 5: Compute metrics, snapshots, and manifest**
 
 **Goal:** Transform raw data into deterministic derived JSON with defensible metric semantics and a checksummed audit manifest.
 
@@ -337,7 +337,7 @@ An OSS lead needs one shareable URL answering two questions without manual data 
 
 ---
 
-- [ ] **Unit 6: Refresh workflow wiring + raw persistence**
+- [x] **Unit 6: Refresh workflow wiring + raw persistence**
 
 **Goal:** Make `refresh-data.yml` run the pipeline, persist state/raw within budget, and commit derived data + manifest only on change.
 
@@ -360,7 +360,7 @@ An OSS lead needs one shareable URL answering two questions without manual data 
 
 ---
 
-- [ ] **Unit 7: App shell — data layer, routing, global states, CSP**
+- [x] **Unit 7: App shell — data layer, routing, global states, CSP**
 
 **Goal:** App skeleton that loads committed JSON, routes between tabs, shows freshness/first-run states, and ships the CSP.
 
@@ -389,7 +389,7 @@ An OSS lead needs one shareable URL answering two questions without manual data 
 
 ---
 
-- [ ] **Unit 8: Operational panel**
+- [x] **Unit 8: Operational panel**
 
 **Goal:** Render open external PR/issue queues with staleness and summary cards.
 
@@ -415,7 +415,7 @@ An OSS lead needs one shareable URL answering two questions without manual data 
 
 ---
 
-- [ ] **Unit 9: Reporting panel (charts, cohorts, responsiveness)**
+- [x] **Unit 9: Reporting panel (charts, cohorts, responsiveness)**
 
 **Goal:** Render lifetime trends, contributor cohorts, leaderboard, and the co-presented responsiveness block.
 
@@ -444,7 +444,7 @@ An OSS lead needs one shareable URL answering two questions without manual data 
 
 ---
 
-- [ ] **Unit 10: Admin panel + Contents API write**
+- [x] **Unit 10: Admin panel + Contents API write**
 
 **Goal:** Contributor management table with 3-state toggle and provenance, plus the hardened in-app `overrides.json` commit.
 
@@ -477,7 +477,7 @@ An OSS lead needs one shareable URL answering two questions without manual data 
 
 ---
 
-- [ ] **Unit 11: Deploy workflow + Pages verification**
+- [x] **Unit 11: Deploy workflow + Pages verification**
 
 **Goal:** Confirm the build/deploy path to GitHub Pages works end-to-end.
 
@@ -495,7 +495,7 @@ An OSS lead needs one shareable URL answering two questions without manual data 
 
 ---
 
-- [ ] **Unit 12: Security hardening finalization + docs**
+- [x] **Unit 12: Security hardening finalization + docs**
 
 **Goal:** Lock in the security posture and document setup, retargeting, reporting-ready guidance, and privacy.
 

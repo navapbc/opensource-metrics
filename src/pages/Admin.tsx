@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useResource } from "../hooks/useResource.ts";
 import { loadContributors } from "../lib/data.ts";
 import { useToken } from "../context/TokenContext.tsx";
 import { resolveEffective } from "../lib/classify.ts";
 import { DASHBOARD_REPO } from "../lib/base.ts";
 import {
+  dispatchRefresh,
   getAuthenticatedLogin,
   getOverridesFile,
   saveOverrides,
+  type OverrideEdits,
 } from "../lib/github.ts";
 import { Loading } from "../components/states/Loading.tsx";
 import { EmptyState } from "../components/states/EmptyState.tsx";
@@ -40,6 +42,13 @@ function AdminPanel({ contributors }: { contributors: Contributor[] }) {
   const [committedOverrides, setCommittedOverrides] = useState<Record<string, Classification> | null>(null);
   const [edits, setEdits] = useState<Record<string, ToggleValue>>({});
   const [saveState, setSaveState] = useState<SaveState>({ kind: "idle" });
+  const [refreshMsg, setRefreshMsg] = useState<string | null>(null);
+
+  // O(1) lookups instead of an O(n) find per row per render.
+  const contributorByLogin = useMemo(
+    () => new Map(contributors.map((c) => [c.login, c])),
+    [contributors],
+  );
 
   useEffect(() => {
     let active = true;
@@ -59,9 +68,9 @@ function AdminPanel({ contributors }: { contributors: Contributor[] }) {
   const baseOverrideOf = useCallback(
     (login: string): Classification | null => {
       if (committedOverrides) return committedOverrides[login] ?? null;
-      return contributors.find((c) => c.login === login)?.override ?? null;
+      return contributorByLogin.get(login)?.override ?? null;
     },
-    [committedOverrides, contributors],
+    [committedOverrides, contributorByLogin],
   );
 
   const valueOf = useCallback(
@@ -74,10 +83,10 @@ function AdminPanel({ contributors }: { contributors: Contributor[] }) {
 
   const effectiveOf = useCallback(
     (login: string) => {
-      const forkHeuristic = contributors.find((c) => c.login === login)?.forkHeuristic ?? null;
+      const forkHeuristic = contributorByLogin.get(login)?.forkHeuristic ?? null;
       return resolveEffective(toClassification(valueOf(login)), forkHeuristic);
     },
-    [contributors, valueOf],
+    [contributorByLogin, valueOf],
   );
 
   const onToggle = useCallback(
@@ -107,25 +116,21 @@ function AdminPanel({ contributors }: { contributors: Contributor[] }) {
         updatedBy = "";
       }
 
-      // Merge edits over the base into a final login -> classification map.
-      const logins = new Set<string>([
-        ...contributors.map((c) => c.login),
-        ...Object.keys(committedOverrides ?? {}),
-        ...Object.keys(edits),
-      ]);
-      const finalMap: Record<string, Classification> = {};
-      for (const login of logins) {
-        const value = toClassification(valueOf(login));
-        if (value !== null) finalMap[login] = value;
+      // Pass only THIS admin's changed logins; saveOverrides merges them over
+      // the freshly-read remote map so a concurrent admin isn't clobbered.
+      const editMap: OverrideEdits = {};
+      for (const [login, value] of Object.entries(edits)) {
+        editMap[login] = toClassification(value);
       }
 
-      const { commitUrl } = await saveOverrides(DASHBOARD_REPO, token, {
-        updatedAt: new Date().toISOString(),
+      const { commitUrl, overrides } = await saveOverrides(
+        DASHBOARD_REPO,
+        token,
+        editMap,
         updatedBy,
-        contributors: finalMap,
-      });
+      );
 
-      setCommittedOverrides(finalMap);
+      setCommittedOverrides(overrides.contributors);
       setEdits({});
       setSaveState({ kind: "success", commitUrl });
     } catch (err) {
@@ -134,7 +139,23 @@ function AdminPanel({ contributors }: { contributors: Contributor[] }) {
         message: err instanceof Error ? err.message : String(err),
       });
     }
-  }, [hasToken, token, contributors, committedOverrides, edits, valueOf]);
+  }, [hasToken, token, edits]);
+
+  const onRefreshNow = useCallback(async () => {
+    if (!hasToken) {
+      tokenInputRef.current?.focus();
+      return;
+    }
+    setRefreshMsg(null);
+    try {
+      await dispatchRefresh(DASHBOARD_REPO, token, "fetch");
+      setRefreshMsg("Refresh triggered — new data appears in a few minutes.");
+    } catch (err) {
+      setRefreshMsg(
+        `Couldn't trigger refresh: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
+  }, [hasToken, token]);
 
   return (
     <section aria-label="Admin view" className="admin">
@@ -150,9 +171,17 @@ function AdminPanel({ contributors }: { contributors: Contributor[] }) {
         <button type="button" className="btn" onClick={onSave} disabled={!dirty || saveState.kind === "saving"}>
           {saveState.kind === "saving" ? "Saving…" : "Save classifications"}
         </button>
+        <button type="button" className="btn btn--ghost" onClick={onRefreshNow} disabled={!hasToken}>
+          Refresh data now
+        </button>
         {dirty && <span className="admin__dirty">Unsaved changes ({Object.keys(edits).length})</span>}
       </div>
       <SaveStatus state={saveState} />
+      {refreshMsg && (
+        <p className="save-status save-status--saving" role="status" aria-live="polite">
+          {refreshMsg}
+        </p>
+      )}
 
       <ContributorTable
         contributors={contributors}
