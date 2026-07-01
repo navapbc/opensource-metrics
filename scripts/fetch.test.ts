@@ -15,7 +15,16 @@ import {
 // A fixed injected clock keeps runs deterministic.
 const NOW = new Date("2026-07-01T06:00:00Z").getTime();
 
-type EventNode = { author: { login: string; __typename: string } | null; createdAt: string };
+type EventNode = {
+  author: { login: string; __typename: string; avatarUrl: string } | null;
+  createdAt: string;
+};
+
+const gqlActor = (login: string, typename = "User") => ({
+  login,
+  __typename: typename,
+  avatarUrl: `https://a/${login}`,
+});
 
 function events(
   nodes: EventNode[] = [],
@@ -36,7 +45,7 @@ function prNode(number: number, overrides: Partial<GqlPRNode> = {}): GqlPRNode {
     closedAt: null,
     state: "OPEN",
     isCrossRepository: true,
-    author: { login: `user${number}`, __typename: "User" },
+    author: gqlActor(`user${number}`),
     mergedBy: null,
     headRepository: { isFork: true },
     reviews: events(),
@@ -83,7 +92,7 @@ describe("fetchRepoData — backfill", () => {
     const graphql: GraphQLFn = (async (query: string, vars: Record<string, unknown>) => {
       if (query.includes("pullRequests(")) {
         return prPage(
-          [prNode(1, { reviews: events([{ author: { login: "a", __typename: "User" }, createdAt: "2026-06-01T00:00:00Z" }], true, "r1") })],
+          [prNode(1, { reviews: events([{ author: gqlActor("a"), createdAt: "2026-06-01T00:00:00Z" }], true, "r1") })],
           false,
           null,
         );
@@ -95,7 +104,7 @@ describe("fetchRepoData — backfill", () => {
         return {
           repository: {
             pullRequest: {
-              reviews: events([{ author: { login: "b", __typename: "User" }, createdAt: "2026-06-02T00:00:00Z" }], false, null),
+              reviews: events([{ author: gqlActor("b"), createdAt: "2026-06-02T00:00:00Z" }], false, null),
               comments: events(),
             },
           },

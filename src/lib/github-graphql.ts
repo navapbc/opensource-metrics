@@ -25,7 +25,7 @@ export const NESTED_PAGE_SIZE = 20;
 /** Overlap subtracted from the watermark to absorb clock skew on incremental. */
 export const WATERMARK_SKEW_MS = 5 * 60 * 1000;
 
-const EVENT_FIELDS = `author { login __typename } createdAt`;
+const EVENT_FIELDS = `author { login __typename avatarUrl } createdAt`;
 
 const PR_NODE_FIELDS = `
   number
@@ -37,7 +37,7 @@ const PR_NODE_FIELDS = `
   closedAt
   state
   isCrossRepository
-  author { login __typename }
+  author { login __typename avatarUrl }
   mergedBy { login }
   headRepository { isFork }
   reviews(first: ${NESTED_PAGE_SIZE}) {
@@ -58,7 +58,7 @@ const ISSUE_NODE_FIELDS = `
   updatedAt
   closedAt
   state
-  author { login __typename }
+  author { login __typename avatarUrl }
   labels(first: 20) { nodes { name } }
   comments(first: ${NESTED_PAGE_SIZE}) {
     pageInfo { hasNextPage endCursor }
@@ -152,6 +152,7 @@ export const ISSUE_NESTED_OVERFLOW_QUERY = `
 interface GqlActor {
   login: string;
   __typename: string;
+  avatarUrl: string;
 }
 interface GqlEventNode {
   author: GqlActor | null;
@@ -200,7 +201,11 @@ export interface GqlIssueNode {
 
 export function normalizeActor(actor: GqlActor | null): RawActor | null {
   if (actor == null) return null;
-  return { login: actor.login, typename: actor.__typename };
+  return {
+    login: actor.login,
+    typename: actor.__typename,
+    avatarUrl: actor.avatarUrl,
+  };
 }
 
 export function normalizeEvent(node: GqlEventNode): RawEvent {

@@ -26,7 +26,7 @@ function prNode(overrides: Partial<GqlPRNode> = {}): GqlPRNode {
     closedAt: null,
     state: "OPEN",
     isCrossRepository: false,
-    author: { login: "octocat", __typename: "User" },
+    author: { login: "octocat", __typename: "User", avatarUrl: "https://a/octocat" },
     mergedBy: null,
     headRepository: { isFork: false },
     reviews: emptyEvents(),
@@ -41,7 +41,11 @@ describe("normalizePRNode", () => {
     expect(raw.headRepositoryExists).toBe(true);
     expect(raw.headRepositoryIsFork).toBe(false);
     expect(raw.selfMerged).toBe(false);
-    expect(raw.author).toEqual({ login: "octocat", typename: "User" });
+    expect(raw.author).toEqual({
+      login: "octocat",
+      typename: "User",
+      avatarUrl: "https://a/octocat",
+    });
   });
 
   it("treats a null headRepository as a deleted fork", () => {
@@ -73,13 +77,19 @@ describe("normalizePRNode", () => {
         reviews: {
           pageInfo: { hasNextPage: false, endCursor: null },
           nodes: [
-            { author: { login: "rev", __typename: "User" }, createdAt: "2026-01-02T00:00:00Z" },
+            {
+              author: { login: "rev", __typename: "User", avatarUrl: "https://a/rev" },
+              createdAt: "2026-01-02T00:00:00Z",
+            },
           ],
         },
       }),
     );
     expect(raw.reviews).toEqual([
-      { author: { login: "rev", typename: "User" }, createdAt: "2026-01-02T00:00:00Z" },
+      {
+        author: { login: "rev", typename: "User", avatarUrl: "https://a/rev" },
+        createdAt: "2026-01-02T00:00:00Z",
+      },
     ]);
   });
 });
@@ -94,13 +104,17 @@ describe("normalizeIssueNode", () => {
       updatedAt: "2026-01-01T00:00:00Z",
       closedAt: null,
       state: "OPEN",
-      author: { login: "reporter", __typename: "User" },
+      author: { login: "reporter", __typename: "User", avatarUrl: "https://a/reporter" },
       labels: { nodes: [{ name: "bug" }, { name: "good first issue" }] },
       comments: emptyEvents(),
     };
     const raw = normalizeIssueNode(node);
     expect(raw.labels).toEqual(["bug", "good first issue"]);
-    expect(raw.author).toEqual({ login: "reporter", typename: "User" });
+    expect(raw.author).toEqual({
+      login: "reporter",
+      typename: "User",
+      avatarUrl: "https://a/reporter",
+    });
   });
 });
 

@@ -67,11 +67,12 @@ export interface Overrides {
 // Raw normalized history (data/raw/) — the Unit 4 -> Unit 5 contract
 // ---------------------------------------------------------------------------
 
-/** A GitHub actor as seen via GraphQL `author { login __typename }`. Nullable. */
+/** A GitHub actor as seen via GraphQL `author { login __typename avatarUrl }`. */
 export interface RawActor {
   login: string;
   /** GraphQL __typename: "User" | "Bot" | "Organization" | "Mannequin" | ... */
   typename: string;
+  avatarUrl: string;
 }
 
 /** A review or comment reduced to what responsiveness metrics need. */

@@ -7,19 +7,25 @@ import {
   prForkHeuristic,
   resolveEffective,
 } from "./classify.ts";
-import type { BotsConfig, Contributor, RawPR } from "../types.ts";
+import type { BotsConfig, Contributor, RawActor, RawPR } from "../types.ts";
 
 const bots: BotsConfig = {
   logins: ["dependabot[bot]", "renovate[bot]"],
   patterns: ["\\[bot\\]$"],
 };
 
+const actor = (login: string, typename = "User"): RawActor => ({
+  login,
+  typename,
+  avatarUrl: `https://avatars.githubusercontent.com/${login}`,
+});
+
 function makePR(overrides: Partial<RawPR>): RawPR {
   return {
     number: 1,
     title: "PR",
     url: "https://github.com/o/r/pull/1",
-    author: { login: "someone", typename: "User" },
+    author: actor("someone"),
     createdAt: "2026-01-01T00:00:00Z",
     mergedAt: null,
     closedAt: null,
@@ -131,16 +137,16 @@ describe("bot detection", () => {
   const filter = makeBotFilter(bots);
 
   it("excludes an actor whose __typename is Bot", () => {
-    expect(filter({ login: "some-app", typename: "Bot" })).toBe(true);
+    expect(filter(actor("some-app", "Bot"))).toBe(true);
   });
 
   it("excludes a login in the configured list", () => {
-    expect(filter({ login: "renovate[bot]", typename: "User" })).toBe(true);
+    expect(filter(actor("renovate[bot]"))).toBe(true);
   });
 
   it("excludes a login matching the [bot] pattern even when typed User", () => {
     // Some bots register as User accounts (CHAOSS note) — pattern still catches.
-    expect(filter({ login: "custom[bot]", typename: "User" })).toBe(true);
+    expect(filter(actor("custom[bot]"))).toBe(true);
   });
 
   it("treats a null author as a skip without throwing", () => {
@@ -149,12 +155,12 @@ describe("bot detection", () => {
   });
 
   it("does not exclude a normal human contributor", () => {
-    expect(filter({ login: "octocat", typename: "User" })).toBe(false);
+    expect(filter(actor("octocat"))).toBe(false);
   });
 
   it("isBot convenience matches makeBotFilter", () => {
-    expect(isBot({ login: "dependabot[bot]", typename: "Bot" }, bots)).toBe(true);
-    expect(isBot({ login: "octocat", typename: "User" }, bots)).toBe(false);
+    expect(isBot(actor("dependabot[bot]", "Bot"), bots)).toBe(true);
+    expect(isBot(actor("octocat"), bots)).toBe(false);
   });
 });
 
