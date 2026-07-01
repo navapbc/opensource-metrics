@@ -103,7 +103,7 @@ Free forever, no accounts or database to own, fully version-controlled (defensib
 - **Data pipeline:** Node.js + TypeScript script. GitHub API access via **`@octokit/rest`** and/or **`@octokit/graphql`** (GraphQL preferred for efficiency — see §8).
 - **CI/CD & scheduling:** GitHub Actions (one workflow for data refresh, one for build/deploy to Pages).
 - **Hosting:** GitHub Pages (Nava org).
-- **Package manager / runtime:** Node 20+, npm or pnpm.
+- **Package manager / runtime:** Node 20.19+ (or 22.12+; required by Vite 8's ESM-only floor), npm or pnpm.
 
 ---
 

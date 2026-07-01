@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Local env / secrets (tokens are never committed)
+.env
+.env.*
+!.env.example
+
+# TS build info
+*.tsbuildinfo
+node_modules/.tmp/
+
+# Editor / OS
+.DS_Store
+*.log
+
+# NOTE: public/data/ and data/raw/ are intentionally NOT ignored —
+# committed derived + raw JSON is the persistence and audit layer.

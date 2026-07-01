@@ -1,0 +1,9 @@
+{
+  "repos": [
+    { "owner": "HHS", "name": "simpler-grants-gov", "label": "Simpler.Grants.gov" }
+  ],
+  "defaultRepo": "HHS/simpler-grants-gov",
+  "stalenessThresholdDays": 14,
+  "responseGraceDays": 14,
+  "reportingReadyCoverageThreshold": 0.8
+}

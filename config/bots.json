@@ -1,0 +1,4 @@
+{
+  "logins": ["dependabot[bot]", "github-actions[bot]", "renovate[bot]", "codecov[bot]", "mergify[bot]"],
+  "patterns": ["\\[bot\\]$"]
+}
