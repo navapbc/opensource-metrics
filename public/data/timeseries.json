@@ -1,17 +1,449 @@
 {
-  "generatedAt": "2026-07-01T18:06:25.543Z",
-  "historyComplete": false,
-  "leaderboard": [],
-  "monthly": [],
+  "generatedAt": "2026-07-02T07:40:05.794Z",
+  "historyComplete": true,
+  "leaderboard": [
+    {
+      "avatarUrl": "https://avatars.githubusercontent.com/u/138692410?u=9edc44da71499d72e3d65233f413d071a638b0b2&v=4",
+      "login": "emilycnava",
+      "mergedPrCount": 9,
+      "prCount": 10
+    },
+    {
+      "avatarUrl": "https://avatars.githubusercontent.com/u/14364118?u=86c2a02e73c674dea3b7a1b17996d0883f8a7166&v=4",
+      "login": "karinamzalez",
+      "mergedPrCount": 9,
+      "prCount": 13
+    },
+    {
+      "avatarUrl": "https://avatars.githubusercontent.com/u/134446588?u=5a58cbdff717e0e28f2018e4ff8455842fb229b7&v=4",
+      "login": "KeithNava",
+      "mergedPrCount": 8,
+      "prCount": 9
+    },
+    {
+      "avatarUrl": "https://avatars.githubusercontent.com/u/1611760?v=4",
+      "login": "eddie333016",
+      "mergedPrCount": 7,
+      "prCount": 16
+    },
+    {
+      "avatarUrl": "https://avatars.githubusercontent.com/u/260932909?v=4",
+      "login": "q404365631",
+      "mergedPrCount": 6,
+      "prCount": 9
+    },
+    {
+      "avatarUrl": "https://avatars.githubusercontent.com/u/65613933?v=4",
+      "login": "610hf",
+      "mergedPrCount": 5,
+      "prCount": 6
+    },
+    {
+      "avatarUrl": "https://avatars.githubusercontent.com/u/70207400?u=3ace45df001f5478354553c7c219175656ff6a0b&v=4",
+      "login": "MozamilS",
+      "mergedPrCount": 5,
+      "prCount": 7
+    },
+    {
+      "avatarUrl": "https://avatars.githubusercontent.com/u/162146803?v=4",
+      "login": "austincanada",
+      "mergedPrCount": 5,
+      "prCount": 8
+    },
+    {
+      "avatarUrl": "https://avatars.githubusercontent.com/u/455140?u=ca70dc656c8256c47d6739e4347937bf139c28e7&v=4",
+      "login": "mvanhorn",
+      "mergedPrCount": 3,
+      "prCount": 7
+    },
+    {
+      "avatarUrl": "https://avatars.githubusercontent.com/u/21350331?u=2a0082fe799ccaf2ec841a89f8190357c4b3191b&v=4",
+      "login": "widal001",
+      "mergedPrCount": 3,
+      "prCount": 4
+    },
+    {
+      "avatarUrl": "https://avatars.githubusercontent.com/u/12705947?u=51a7b3656eb7d1d6e15c17818b9acf3d330316f7&v=4",
+      "login": "yebra06",
+      "mergedPrCount": 3,
+      "prCount": 3
+    },
+    {
+      "avatarUrl": "https://avatars.githubusercontent.com/u/112216629?v=4",
+      "login": "AsMurphy-student",
+      "mergedPrCount": 2,
+      "prCount": 3
+    },
+    {
+      "avatarUrl": "https://avatars.githubusercontent.com/u/14100746?u=424d2ecd0bcdffc5966fa3276cbbae122b58534a&v=4",
+      "login": "KayTV",
+      "mergedPrCount": 2,
+      "prCount": 2
+    },
+    {
+      "avatarUrl": "https://avatars.githubusercontent.com/u/211460138?v=4",
+      "login": "chay-REIsys",
+      "mergedPrCount": 2,
+      "prCount": 3
+    },
+    {
+      "avatarUrl": "https://avatars.githubusercontent.com/u/7771178?u=6e017da51a91b8d7be1405079ad88a7613b7f6f7&v=4",
+      "login": "kniedermaier",
+      "mergedPrCount": 2,
+      "prCount": 2
+    },
+    {
+      "avatarUrl": "https://avatars.githubusercontent.com/u/22864488?u=b652323397a5461575432491db1d0fc10abc5726&v=4",
+      "login": "monapdx",
+      "mergedPrCount": 2,
+      "prCount": 2
+    },
+    {
+      "avatarUrl": "https://avatars.githubusercontent.com/u/57330918?v=4",
+      "login": "wahajahmed010",
+      "mergedPrCount": 2,
+      "prCount": 4
+    },
+    {
+      "avatarUrl": "https://avatars.githubusercontent.com/u/84031833?u=5c302d67625dab8ee368c1dd7f1e463dca89f6d5&v=4",
+      "login": "GlennTatum",
+      "mergedPrCount": 1,
+      "prCount": 7
+    },
+    {
+      "avatarUrl": "https://avatars.githubusercontent.com/u/75944652?v=4",
+      "login": "Sumeet213",
+      "mergedPrCount": 1,
+      "prCount": 1
+    },
+    {
+      "avatarUrl": "https://avatars.githubusercontent.com/u/512243?u=c5c2213bcbe8892ac9b92d3fc1ec94bd94def3a4&v=4",
+      "login": "acouch",
+      "mergedPrCount": 1,
+      "prCount": 4
+    }
+  ],
+  "monthly": [
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 0,
+      "externalPRsMerged": 0,
+      "externalPRsOpened": 1,
+      "month": "2023-05",
+      "newExternalContributors": 1,
+      "returningExternalContributors": 0,
+      "uniqueExternalContributors": 1
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 1,
+      "externalPRsMerged": 4,
+      "externalPRsOpened": 4,
+      "month": "2023-06",
+      "newExternalContributors": 1,
+      "returningExternalContributors": 1,
+      "uniqueExternalContributors": 2
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 1,
+      "externalPRsMerged": 0,
+      "externalPRsOpened": 1,
+      "month": "2023-07",
+      "newExternalContributors": 1,
+      "returningExternalContributors": 0,
+      "uniqueExternalContributors": 1
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 0,
+      "externalPRsMerged": 1,
+      "externalPRsOpened": 1,
+      "month": "2023-08",
+      "newExternalContributors": 1,
+      "returningExternalContributors": 0,
+      "uniqueExternalContributors": 1
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 0,
+      "externalPRsMerged": 0,
+      "externalPRsOpened": 1,
+      "month": "2024-02",
+      "newExternalContributors": 1,
+      "returningExternalContributors": 0,
+      "uniqueExternalContributors": 1
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 0,
+      "externalPRsMerged": 2,
+      "externalPRsOpened": 1,
+      "month": "2024-03",
+      "newExternalContributors": 0,
+      "returningExternalContributors": 1,
+      "uniqueExternalContributors": 1
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 5,
+      "externalPRsMerged": 0,
+      "externalPRsOpened": 5,
+      "month": "2024-05",
+      "newExternalContributors": 3,
+      "returningExternalContributors": 0,
+      "uniqueExternalContributors": 3
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 2,
+      "externalPRsMerged": 0,
+      "externalPRsOpened": 2,
+      "month": "2024-06",
+      "newExternalContributors": 1,
+      "returningExternalContributors": 1,
+      "uniqueExternalContributors": 2
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 2,
+      "externalPRsMerged": 0,
+      "externalPRsOpened": 2,
+      "month": "2024-08",
+      "newExternalContributors": 1,
+      "returningExternalContributors": 1,
+      "uniqueExternalContributors": 2
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 2,
+      "externalPRsMerged": 3,
+      "externalPRsOpened": 7,
+      "month": "2024-09",
+      "newExternalContributors": 2,
+      "returningExternalContributors": 2,
+      "uniqueExternalContributors": 4
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 3,
+      "externalPRsMerged": 6,
+      "externalPRsOpened": 7,
+      "month": "2024-10",
+      "newExternalContributors": 0,
+      "returningExternalContributors": 3,
+      "uniqueExternalContributors": 3
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 0,
+      "externalPRsMerged": 2,
+      "externalPRsOpened": 2,
+      "month": "2024-11",
+      "newExternalContributors": 0,
+      "returningExternalContributors": 1,
+      "uniqueExternalContributors": 1
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 0,
+      "externalPRsMerged": 0,
+      "externalPRsOpened": 1,
+      "month": "2024-12",
+      "newExternalContributors": 1,
+      "returningExternalContributors": 0,
+      "uniqueExternalContributors": 1
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 1,
+      "externalPRsMerged": 3,
+      "externalPRsOpened": 3,
+      "month": "2025-01",
+      "newExternalContributors": 1,
+      "returningExternalContributors": 0,
+      "uniqueExternalContributors": 1
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 1,
+      "externalPRsMerged": 5,
+      "externalPRsOpened": 7,
+      "month": "2025-02",
+      "newExternalContributors": 3,
+      "returningExternalContributors": 0,
+      "uniqueExternalContributors": 3
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 2,
+      "externalPRsMerged": 3,
+      "externalPRsOpened": 9,
+      "month": "2025-03",
+      "newExternalContributors": 4,
+      "returningExternalContributors": 2,
+      "uniqueExternalContributors": 6
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 6,
+      "externalPRsMerged": 14,
+      "externalPRsOpened": 19,
+      "month": "2025-04",
+      "newExternalContributors": 2,
+      "returningExternalContributors": 3,
+      "uniqueExternalContributors": 5
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 8,
+      "externalPRsMerged": 7,
+      "externalPRsOpened": 13,
+      "month": "2025-05",
+      "newExternalContributors": 0,
+      "returningExternalContributors": 5,
+      "uniqueExternalContributors": 5
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 0,
+      "externalPRsMerged": 0,
+      "externalPRsOpened": 1,
+      "month": "2025-06",
+      "newExternalContributors": 1,
+      "returningExternalContributors": 0,
+      "uniqueExternalContributors": 1
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 0,
+      "externalPRsMerged": 3,
+      "externalPRsOpened": 2,
+      "month": "2025-07",
+      "newExternalContributors": 1,
+      "returningExternalContributors": 1,
+      "uniqueExternalContributors": 2
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 1,
+      "externalPRsMerged": 1,
+      "externalPRsOpened": 2,
+      "month": "2025-08",
+      "newExternalContributors": 2,
+      "returningExternalContributors": 0,
+      "uniqueExternalContributors": 2
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 3,
+      "externalPRsMerged": 0,
+      "externalPRsOpened": 3,
+      "month": "2025-09",
+      "newExternalContributors": 0,
+      "returningExternalContributors": 1,
+      "uniqueExternalContributors": 1
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 3,
+      "externalPRsMerged": 1,
+      "externalPRsOpened": 3,
+      "month": "2025-11",
+      "newExternalContributors": 2,
+      "returningExternalContributors": 0,
+      "uniqueExternalContributors": 2
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 1,
+      "externalPRsMerged": 3,
+      "externalPRsOpened": 3,
+      "month": "2025-12",
+      "newExternalContributors": 2,
+      "returningExternalContributors": 1,
+      "uniqueExternalContributors": 3
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 3,
+      "externalPRsMerged": 0,
+      "externalPRsOpened": 3,
+      "month": "2026-01",
+      "newExternalContributors": 1,
+      "returningExternalContributors": 0,
+      "uniqueExternalContributors": 1
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 0,
+      "externalPRsMerged": 0,
+      "externalPRsOpened": 1,
+      "month": "2026-02",
+      "newExternalContributors": 1,
+      "returningExternalContributors": 0,
+      "uniqueExternalContributors": 1
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 1,
+      "externalPRsMerged": 0,
+      "externalPRsOpened": 3,
+      "month": "2026-03",
+      "newExternalContributors": 1,
+      "returningExternalContributors": 0,
+      "uniqueExternalContributors": 1
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 11,
+      "externalPRsMerged": 19,
+      "externalPRsOpened": 31,
+      "month": "2026-04",
+      "newExternalContributors": 9,
+      "returningExternalContributors": 0,
+      "uniqueExternalContributors": 9
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 9,
+      "externalPRsMerged": 5,
+      "externalPRsOpened": 32,
+      "month": "2026-05",
+      "newExternalContributors": 11,
+      "returningExternalContributors": 2,
+      "uniqueExternalContributors": 13
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 8,
+      "externalPRsMerged": 9,
+      "externalPRsOpened": 6,
+      "month": "2026-06",
+      "newExternalContributors": 2,
+      "returningExternalContributors": 1,
+      "uniqueExternalContributors": 3
+    },
+    {
+      "externalIssuesOpened": 0,
+      "externalPRsClosedWithoutMerge": 0,
+      "externalPRsMerged": 0,
+      "externalPRsOpened": 1,
+      "month": "2026-07",
+      "newExternalContributors": 1,
+      "returningExternalContributors": 0,
+      "uniqueExternalContributors": 1
+    }
+  ],
   "repo": "HHS/simpler-grants-gov",
   "responsiveness": {
-    "eligibleForNeverAnswered": 0,
-    "medianHours": null,
-    "medianTimeToMergeHours": null,
-    "neverAnsweredCount": 0,
-    "neverAnsweredRatio": null,
-    "p15Hours": null,
-    "p85Hours": null,
-    "respondedCount": 0
+    "eligibleForNeverAnswered": 175,
+    "medianHours": 24.422222222222224,
+    "medianTimeToMergeHours": 71.4186111111111,
+    "neverAnsweredCount": 35,
+    "neverAnsweredRatio": 0.2,
+    "p15Hours": 2.2215833333333324,
+    "p85Hours": 114.39759722222219,
+    "respondedCount": 140
   }
 }

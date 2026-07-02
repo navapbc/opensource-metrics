@@ -1,15 +1,136 @@
 {
-  "commitSha": "59486f1a14fc42e117defc2b29ad69c4d0f77e7d",
-  "generatedAt": "2026-07-01T18:06:25.543Z",
-  "historyComplete": false,
+  "commitSha": "7c405479f46492b8f3defa6e59d8cb18c6198f3a",
+  "generatedAt": "2026-07-02T07:40:05.794Z",
+  "historyComplete": true,
   "openExternalIssues": [],
-  "openExternalPRs": [],
+  "openExternalPRs": [
+    {
+      "ageDays": 78,
+      "author": "AsMurphy-student",
+      "classification": "external",
+      "createdAt": "2026-04-14T18:53:34Z",
+      "isStale": true,
+      "number": 9606,
+      "title": "[Issue #9548] Create QUICKSTART.md + Add Build Summary to CONTRIBUTING.md",
+      "url": "https://github.com/HHS/simpler-grants-gov/pull/9606"
+    },
+    {
+      "ageDays": 72,
+      "author": "MozamilS",
+      "classification": "external",
+      "createdAt": "2026-04-20T17:00:03Z",
+      "isStale": true,
+      "number": 9687,
+      "title": "[Follow up #9551] Added README.md to decisions/deprecated",
+      "url": "https://github.com/HHS/simpler-grants-gov/pull/9687"
+    },
+    {
+      "ageDays": 57,
+      "author": "mvanhorn",
+      "classification": "external",
+      "createdAt": "2026-05-05T08:59:49Z",
+      "isStale": true,
+      "number": 10119,
+      "title": "[Issue #9813] Fix logging-convention violations in xls_to_csv and add tests",
+      "url": "https://github.com/HHS/simpler-grants-gov/pull/10119"
+    },
+    {
+      "ageDays": 56,
+      "author": "mvanhorn",
+      "classification": "external",
+      "createdAt": "2026-05-06T08:18:10Z",
+      "isStale": true,
+      "number": 10158,
+      "title": "test(util): add unit tests for src.util.local",
+      "url": "https://github.com/HHS/simpler-grants-gov/pull/10158"
+    },
+    {
+      "ageDays": 54,
+      "author": "mvanhorn",
+      "classification": "external",
+      "createdAt": "2026-05-08T10:09:11Z",
+      "isStale": true,
+      "number": 10298,
+      "title": "test(frontend): add unit tests for useSnackbar hook (closes #9812)",
+      "url": "https://github.com/HHS/simpler-grants-gov/pull/10298"
+    },
+    {
+      "ageDays": 31,
+      "author": "eddie333016",
+      "classification": "external",
+      "createdAt": "2026-05-31T11:07:37Z",
+      "isStale": true,
+      "number": 10692,
+      "title": "[Issue 9813] Fix logging conventions in xls_to_csv and add unit tests",
+      "url": "https://github.com/HHS/simpler-grants-gov/pull/10692"
+    },
+    {
+      "ageDays": 31,
+      "author": "eddie333016",
+      "classification": "external",
+      "createdAt": "2026-05-31T23:01:28Z",
+      "isStale": true,
+      "number": 10699,
+      "title": "[Issue 9561] Document the /health endpoint for developers and operators",
+      "url": "https://github.com/HHS/simpler-grants-gov/pull/10699"
+    },
+    {
+      "ageDays": 31,
+      "author": "eddie333016",
+      "classification": "external",
+      "createdAt": "2026-05-31T23:02:48Z",
+      "isStale": true,
+      "number": 10700,
+      "title": "[Issue 9814] Add unit tests for service_utils",
+      "url": "https://github.com/HHS/simpler-grants-gov/pull/10700"
+    },
+    {
+      "ageDays": 30,
+      "author": "stark256-spec",
+      "classification": "external",
+      "createdAt": "2026-06-01T17:06:42Z",
+      "isStale": true,
+      "number": 10710,
+      "title": "fix: add ValidationErrorDetail to saved-item delete services",
+      "url": "https://github.com/HHS/simpler-grants-gov/pull/10710"
+    },
+    {
+      "ageDays": 14,
+      "author": "arpitjain099",
+      "classification": "external",
+      "createdAt": "2026-06-18T04:28:07Z",
+      "isStale": false,
+      "number": 11003,
+      "title": "[Issue 10886] Distinguish scan failed from scan error in file input",
+      "url": "https://github.com/HHS/simpler-grants-gov/pull/11003"
+    },
+    {
+      "ageDays": 8,
+      "author": "arpitjain099",
+      "classification": "external",
+      "createdAt": "2026-06-24T00:59:41Z",
+      "isStale": false,
+      "number": 11107,
+      "title": "[Issue 9563] Add accessible name to logged-out save icon",
+      "url": "https://github.com/HHS/simpler-grants-gov/pull/11107"
+    },
+    {
+      "ageDays": 0,
+      "author": "sean-navapbc",
+      "classification": "external",
+      "createdAt": "2026-07-01T17:28:04Z",
+      "isStale": false,
+      "number": 11232,
+      "title": "feat(infra): Add AWS account bootstrap and RDS snapshot migration tools",
+      "url": "https://github.com/HHS/simpler-grants-gov/pull/11232"
+    }
+  ],
   "repo": "HHS/simpler-grants-gov",
   "summary": {
-    "awaitingFirstResponseCount": 0,
-    "oldestOpenPRAgeDays": null,
+    "awaitingFirstResponseCount": 4,
+    "oldestOpenPRAgeDays": 78,
     "openExternalIssueCount": 0,
-    "openExternalPRCount": 0,
-    "stalePRCount": 0
+    "openExternalPRCount": 12,
+    "stalePRCount": 9
   }
 }

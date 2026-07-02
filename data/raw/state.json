@@ -1,13 +1,13 @@
 {
-  "backfillComplete": false,
+  "backfillComplete": true,
   "endCursor": {
     "issues": null,
     "prs": null
   },
-  "issuesBackfillDone": false,
-  "lastRunAt": null,
-  "prsBackfillDone": false,
+  "issuesBackfillDone": true,
+  "lastRunAt": "2026-07-02T07:30:24.081Z",
+  "prsBackfillDone": true,
   "repo": "HHS/simpler-grants-gov",
-  "runCount": 0,
-  "updatedAtWatermark": null
+  "runCount": 1,
+  "updatedAtWatermark": "2026-07-02T07:30:24.081Z"
 }

@@ -1,40 +1,40 @@
 {
   "fetch": {
-    "backfillComplete": false,
-    "completedAt": "2026-07-01T18:06:25.543Z",
-    "updatedAtWatermark": null
+    "backfillComplete": true,
+    "completedAt": "2026-07-02T07:40:05.794Z",
+    "updatedAtWatermark": "2026-07-02T07:30:24.081Z"
   },
   "files": {
     "data/raw/issues.json": {
-      "bytes": 3,
-      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      "bytes": 5976303,
+      "sha256": "2d1897daa95f6ec8fb78b6351e7dbfd19b1ea94865b2c9bfe8be8d3d1098c3c3"
     },
     "data/raw/prs.json": {
-      "bytes": 3,
-      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      "bytes": 6187692,
+      "sha256": "ca3310df6df1cd0c88b988627b2d6c2eac0119013b3e5dfb038bb0c04b9a8575"
     },
     "data/raw/state.json": {
-      "bytes": 253,
-      "sha256": "f8395acedbf05df91f9522dcb8f0229a99e650ba00239c31b0753242dc74a3ff"
+      "bytes": 294,
+      "sha256": "c2df1f49cdca1d9d87167850713ed01851613eb4d54d54bcab76a0f533dded2b"
     },
     "public/data/contributors.json": {
-      "bytes": 3,
-      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      "bytes": 65686,
+      "sha256": "2471afeab6c295e328a29709c42203262211e4bccb24e54fbbec12f563db0bc9"
     },
     "public/data/current.json": {
-      "bytes": 399,
-      "sha256": "a359f740b40be0a9200152a7552c0c62e33fc5c7302afd0334876a3019f26c67"
+      "bytes": 4473,
+      "sha256": "12efcd007f9dc30685d930b88f826eecc276172410ab35663a2fda8c12666f02"
     },
-    "public/data/snapshots/2026-07-01.json": {
-      "bytes": 1022,
-      "sha256": "1978e4356f3369dd90959b3d4bb531cd8ae9dbb1e52dd919ee5286872f66b4a9"
+    "public/data/snapshots/2026-07-02.json": {
+      "bytes": 88595,
+      "sha256": "31ca3f35adf3c6083762319b4c57ced400d419bb7de56fca4c444908c1565d68"
     },
     "public/data/timeseries.json": {
-      "bytes": 402,
-      "sha256": "e3e62c6a635b7a5bfb5e38eabe35ac76e8a4455c63c7faaea53826cab1f62359"
+      "bytes": 13210,
+      "sha256": "5ce5386db3536cfa25d75ceeaeab8a868af3c780d51cb159768bf1d1cd98751c"
     }
   },
-  "generatedAt": "2026-07-01T18:06:25.543Z",
+  "generatedAt": "2026-07-02T07:40:05.794Z",
   "provenance": [
     "Derived files are recomputed deterministically from data/raw/prs.json + issues.json.",
     "Counts reflect contributions observed as of the last full reconciliation (D2a).",
@@ -48,7 +48,7 @@
     "params": {
       "nestedPageSize": 20,
       "outerPageSize": 25,
-      "reclassifyOnly": true
+      "reclassifyOnly": false
     }
   },
   "tool": {
