@@ -21,7 +21,7 @@
   "dependencies": {
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-router-dom": "^7.18.0",
+    "react-router-dom": "^7.18.3",
     "recharts": "^3.9.0"
   },
   "devDependencies": {
